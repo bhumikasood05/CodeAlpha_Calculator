@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ObsidianCalc — A sleek, responsive Basic & Scientific Calculator with a safe expression parser (no eval), live preview, keyboard support, dark/light themes, and persistent calculation history. Built with HTML5, CSS3, and Vanilla JavaScript for CodeAlpha.">
+  <meta name="theme-color" content="#0b0d10">
+  <title>ObsidianCalc — Precision Calculator</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#calculator">Skip to calculator</a>
+
+  <!-- Top Utility Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <rect x="4" y="4" width="20" height="20" rx="5"></rect>
+            <path d="M9.5 10.5h4M11.5 8.5v4"></path>
+            <path d="M16 10.5h3"></path>
+            <path d="M9.5 17.5h4"></path>
+            <path d="M16 16.5l3 3M19 16.5l-3 3"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">Obsidian<span class="brand-accent">Calc</span></span>
+          <span class="brand-tag">Precision Studio</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Scientific Mode Toggle -->
+        <button
+          type="button"
+          class="pill-btn"
+          id="scientific-toggle"
+          aria-pressed="false"
+          aria-controls="scientific-pad"
+          aria-label="Toggle scientific calculator keys"
+        >
+          <span>Scientific</span>
+        </button>
+
+        <!-- Angle Unit Toggle (visible in scientific mode) -->
+        <button
+          type="button"
+          class="pill-btn angle-btn"
+          id="angle-toggle"
+          aria-label="Switch angle mode between degrees and radians"
+          hidden
+        >
+          DEG
+        </button>
+
+        <!-- Mobile History Toggle -->
+        <button
+          type="button"
+          class="icon-pill history-toggle-btn"
+          id="history-toggle"
+          aria-expanded="false"
+          aria-controls="history-panel"
+          aria-label="Toggle calculation history"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+          <span class="history-badge" id="history-count-badge" hidden>0</span>
+        </button>
+
+        <!-- Dark / Light Theme Toggle -->
+        <button
+          type="button"
+          class="icon-pill"
+          id="theme-toggle"
+          aria-label="Switch to light theme"
+          title="Switch theme"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace container" id="calculator">
+    <!-- Calculator Card -->
+    <section class="calc-card" id="calc-card" aria-label="Calculator">
+      <!-- Display Screen -->
+      <div class="display-shell">
+        <div class="display-meta">
+          <span class="mode-indicator" id="mode-indicator">BASIC</span>
+          <button
+            type="button"
+            class="copy-btn"
+            id="copy-btn"
+            aria-label="Copy current result to clipboard"
+            title="Copy result"
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="12" height="12" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy</span>
+          </button>
+        </div>
+
+        <div class="expression-row" id="expression-display" aria-label="Current expression"></div>
+
+        <output
+          class="result-row"
+          id="result-display"
+          for="expression-display"
+          aria-live="polite"
+          aria-atomic="true"
+        >0</output>
+
+        <div class="preview-row" id="preview-display" aria-live="polite"></div>
+      </div>
+
+      <!-- Collapsible Scientific Keypad -->
+      <div class="sci-pad" id="scientific-pad" aria-label="Scientific functions" hidden>
+        <button type="button" class="key key-sci" data-action="fn" data-value="sin(" data-label="sin" aria-label="Sine">sin</button>
+        <button type="button" class="key key-sci" data-action="fn" data-value="cos(" data-label="cos" aria-label="Cosine">cos</button>
+        <button type="button" class="key key-sci" data-action="fn" data-value="tan(" data-label="tan" aria-label="Tangent">tan</button>
+        <button type="button" class="key key-sci" data-action="fn" data-value="sqrt(" data-label="√" aria-label="Square root">&radic;</button>
+        <button type="button" class="key key-sci" data-action="square" data-key="s" aria-label="Square">x&sup2;</button>
+
+        <button type="button" class="key key-sci" data-action="input" data-value="(" data-key="(" aria-label="Open parenthesis">(</button>
+        <button type="button" class="key key-sci" data-action="input" data-value=")" data-key=")" aria-label="Close parenthesis">)</button>
+        <button type="button" class="key key-sci" data-action="input" data-value="^" data-key="^" aria-label="Power">x&#x02B8;</button>
+        <button type="button" class="key key-sci" data-action="fn" data-value="log(" data-label="log" aria-label="Base 10 logarithm">log</button>
+        <button type="button" class="key key-sci" data-action="const" data-value="π" aria-label="Pi constant">&pi;</button>
+      </div>
+
+      <!-- Primary Tactile Keypad -->
+      <div class="keypad" id="keypad" role="group" aria-label="Calculator buttons">
+        <button type="button" class="key key-util key-danger" data-action="clear" data-key="Escape" aria-label="All clear (Escape)">AC</button>
+        <button type="button" class="key key-util" data-action="backspace" data-key="Backspace" aria-label="Backspace">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+            <path d="m18 9-6 6M12 9l6 6"></path>
+          </svg>
+        </button>
+        <button type="button" class="key key-util" data-action="percent" data-key="%" aria-label="Percent">%</button>
+        <button type="button" class="key key-op" data-action="operator" data-value="÷" data-key="/" aria-label="Divide">&divide;</button>
+
+        <button type="button" class="key key-num" data-action="input" data-value="7" data-key="7">7</button>
+        <button type="button" class="key key-num" data-action="input" data-value="8" data-key="8">8</button>
+        <button type="button" class="key key-num" data-action="input" data-value="9" data-key="9">9</button>
+        <button type="button" class="key key-op" data-action="operator" data-value="×" data-key="*" aria-label="Multiply">&times;</button>
+
+        <button type="button" class="key key-num" data-action="input" data-value="4" data-key="4">4</button>
+        <button type="button" class="key key-num" data-action="input" data-value="5" data-key="5">5</button>
+        <button type="button" class="key key-num" data-action="input" data-value="6" data-key="6">6</button>
+        <button type="button" class="key key-op" data-action="operator" data-value="−" data-key="-" aria-label="Subtract">&minus;</button>
+
+        <button type="button" class="key key-num" data-action="input" data-value="1" data-key="1">1</button>
+        <button type="button" class="key key-num" data-action="input" data-value="2" data-key="2">2</button>
+        <button type="button" class="key key-num" data-action="input" data-value="3" data-key="3">3</button>
+        <button type="button" class="key key-op" data-action="operator" data-value="+" data-key="+" aria-label="Add">+</button>
+
+        <button type="button" class="key key-util" data-action="negate" aria-label="Toggle positive or negative sign">&plusmn;</button>
+        <button type="button" class="key key-num" data-action="input" data-value="0" data-key="0">0</button>
+        <button type="button" class="key key-num" data-action="decimal" data-key="." aria-label="Decimal point">.</button>
+        <button type="button" class="key key-equals" data-action="equals" data-key="Enter" aria-label="Equals (Enter)">=</button>
+      </div>
+    </section>
+
+    <!-- Persistent History Panel (Side panel on desktop, drawer on mobile) -->
+    <aside class="history-panel" id="history-panel" aria-label="Calculation history">
+      <div class="history-header">
+        <div>
+          <h2 class="history-title">History</h2>
+          <p class="history-sub">Click any entry to reuse</p>
+        </div>
+        <button
+          type="button"
+          class="clear-history-btn"
+          id="clear-history"
+          aria-label="Clear calculation history"
+          disabled
+        >
+          Clear
+        </button>
+      </div>
+
+      <ul class="history-list" id="history-list" role="list">
+        <!-- Rendered safely by script.js -->
+      </ul>
+
+      <div class="history-empty" id="history-empty">
+        <div class="empty-clock" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+        </div>
+        <p class="empty-heading">No calculations yet</p>
+        <p class="empty-desc">Your recent results are saved privately in your browser.</p>
+      </div>
+
+      <div class="shortcut-bar" aria-label="Keyboard shortcuts">
+        <span><kbd>Enter</kbd> Eval</span>
+        <span><kbd>Esc</kbd> Clear</span>
+        <span><kbd>&#9003;</kbd> Delete</span>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Obsidian<strong>Calc</strong> &middot; Safe Expression Parser (Zero <code>eval()</code>)</span>
+      <span>CodeAlpha Frontend Development &middot; Task 2</span>
+    </div>
+  </footer>
+
+  <!-- Feedback Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
