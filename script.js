@@ -789,6 +789,10 @@
         return;
       }
       handleAction(key.dataset.action, key.dataset.value || "");
+      // Release focus after pointer clicks so a subsequent Enter/Space doesn't re-fire that button
+      if (event.detail > 0) {
+        key.blur();
+      }
     });
 
     // Scientific toggle

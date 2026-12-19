@@ -8,9 +8,7 @@ Designed with a **safe custom expression parser (zero `eval()` / `new Function()
 
 ## Live Demo
 
-- **Status:** Ready to deploy on GitHub Pages.
-- Once published via **Settings → Pages** in your GitHub repository, update this link:
-  `https://<your-username>.github.io/CodeAlpha_Calculator/`
+- **Live Site:** https://bhumikasood05.github.io/CodeAlpha_Calculator/ *(verified `HTTP 200` on desktop & mobile)*
 
 ---
 
@@ -100,6 +98,9 @@ CodeAlpha_Calculator/
 
 ### Light Theme — Scientific Mode (`DEG` / `RAD`)
 ![ObsidianCalc Light Theme Scientific Mode](assets/screenshots/scientific-light.png)
+
+### Mobile Responsive Layout (`390 × 844`)
+<img src="assets/screenshots/mobile-view.png" alt="ObsidianCalc Mobile Responsive Layout" width="300">
 
 ---
 
